@@ -1,0 +1,2 @@
+export function safeName(value){let s=String(value).normalize('NFC').replace(/\.(png|jpe?g|webp)$/i,'').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g,'_').replace(/[. ]+$/g,'').trim().slice(0,90);if(!s)s='image';if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s))s='_'+s;return s;}
+export function uniqueName(value,used,format='png'){let base=safeName(value),name=base+'.'+format,i=2;while(used.some(n=>n.toLowerCase()===name.toLowerCase()))name=base+'_'+i+++'.'+format;return name;}
