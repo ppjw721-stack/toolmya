@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말풍선·썸네일 편집 사용법 · 툴먀</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap');
+:root{--ink:#2E3440;--muted:#4B5361;--line:#E3EAF3;--green:#3D5F91;--soft:#E3EEFB}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F7FB;color:var(--ink);font:16px/1.75 'Gowun Dodum',-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+a{color:var(--green)}
+header{background:#fff;border-radius:999px;margin:16px auto 0;max-width:820px;box-shadow:0 6px 20px #A9B8CC33}
+h1,h2,header b{font-family:'Jua',sans-serif;font-weight:400}
+header b{display:flex;align-items:center;gap:8px;font-size:21px}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex-wrap:wrap}
+header b{font-size:19px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--green);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+h1{font-size:30px;line-height:1.35;margin:40px 0 8px;letter-spacing:-.5px}
+.lead{color:var(--muted);margin:0 0 28px}
+nav.toc{background:#fff;border:0;border-radius:26px;padding:16px 20px;margin-bottom:36px}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+nav.toc li{margin:2px 0}
+section{background:#fff;border:0;border-radius:28px;padding:24px;margin-bottom:18px;scroll-margin-top:16px}
+h2{font-size:21px;margin:0 0 12px;letter-spacing:-.3px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px}
+li{margin:4px 0}
+.tip{background:var(--soft);border-radius:18px;padding:12px 14px;font-size:15px;margin-top:12px}
+kbd{font:13px ui-monospace,Menlo,monospace;background:#f2f4f1;border:1px solid #d5dbd5;border-radius:5px;padding:1px 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{border-top:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td:first-child{white-space:nowrap;font-weight:600;width:34%}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:24px 0 48px}
+@media(max-width:600px){header{margin:10px 14px 0;border-radius:24px}h1{font-size:25px}nav.toc ol{columns:1}section{padding:20px 16px}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b><svg width="36" height="33" viewBox="0 0 100 90" aria-hidden="true"><path d="M70 52 L98 68 L94 75 L66 60Z" fill="#3B3A44"/><ellipse cx="46" cy="50" rx="36" ry="32" fill="#fff" stroke="#D5DCE6" stroke-width="2.5"/><path d="M54 48 Q72 44 76 60 Q66 73 52 68Z" fill="#DCC6C1"/><circle cx="35" cy="45" r="3.4" fill="#22252B"/><circle cx="51" cy="45" r="3.4" fill="#22252B"/><path d="M41 50 L45 50 L43 53Z" fill="#22252B"/><ellipse cx="28" cy="53" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="58" cy="53" rx="5" ry="3" fill="#F6C3CE"/></svg>말풍선·썸네일 편집 사용법</b><a class="back" href="./">편집기로 돌아가기</a></div></header>
+<main class="wrap">
+<h1>빈 캔버스에서 시작해요</h1>
+<p class="lead">말풍선·썸네일 편집은 처음 열면 아무것도 없는 캔버스로 시작해요. 이미지를 불러오고, 말풍선·글자·장식을 하나씩 더해서 웹툰 컷이나 캐릭터 카드, 썸네일을 만들어요.</p>
+
+<nav class="toc" aria-label="목차"><ol>
+<li><a href="#space">작업 공간 고르기</a></li>
+<li><a href="#image">이미지 불러오기</a></li>
+<li><a href="#add">요소 추가하기</a></li>
+<li><a href="#edit">요소 편집하기</a></li>
+<li><a href="#select">여러 개 다루기</a></li>
+<li><a href="#comic">웹툰 컷 정리</a></li>
+<li><a href="#font">글꼴</a></li>
+<li><a href="#thumb">세로 썸네일</a></li>
+<li><a href="#template">내 템플릿</a></li>
+<li><a href="#save">저장과 내보내기</a></li>
+<li><a href="#keys">단축키</a></li>
+</ol></nav>
+
+<section id="space">
+<h2>1. 작업 공간 고르기</h2>
+<p>왼쪽 위에서 <b>웹툰</b>과 <b>캐릭터 카드</b> 중 하나를 골라요.</p>
+<ul>
+<li><b>웹툰</b>: 세로로 긴 캔버스(기본 800 × 2000px)에 컷을 위아래로 이어 붙여요.</li>
+<li><b>캐릭터 카드</b>: 가로형 캔버스(기본 1200 × 900px)에 카드 한 장을 꾸며요.</li>
+</ul>
+<p>캔버스 너비·높이와 배경색은 왼쪽 <b>캔버스 설정</b>에서 바꿀 수 있어요. 작업 공간을 바꾸면 빈 캔버스로 새로 시작하니, 필요하면 먼저 프로젝트를 저장하세요.</p>
+</section>
+
+<section id="image">
+<h2>2. 이미지 불러오기</h2>
+<p><b>＋ 이미지 불러오기</b>를 누르거나 이미지 파일을 캔버스로 끌어다 놓으세요. PNG, JPG, WebP를 여러 장 한 번에 넣을 수 있어요.</p>
+<p>넣은 이미지는 오른쪽 편집 패널에서 다른 이미지로 교체할 수 있어요.</p>
+</section>
+
+<section id="add">
+<h2>3. 요소 추가하기</h2>
+<table>
+<tr><td>텍스트</td><td>제목, 대사, 설명 글</td></tr>
+<tr><td>말풍선</td><td>꼬리가 달린 대사 상자</td></tr>
+<tr><td>정보 패널</td><td>글 뒤에 까는 색 상자</td></tr>
+<tr><td>프레임</td><td>테두리 장식</td></tr>
+<tr><td>그라데이션</td><td>이미지 위에 덮는 색 그라데이션</td></tr>
+<tr><td>구분선</td><td>컷이나 문단 사이 선</td></tr>
+<tr><td>장식 효과</td><td>흩뿌리는 반짝임 같은 효과</td></tr>
+<tr><td>장식 소재 · 제목 템플릿</td><td>눈꽃, 곡선, 리본, 프레임, 대화창 같은 그림 소재</td></tr>
+</table>
+<p class="tip">이미지 컷을 선택한 상태에서 말풍선이나 텍스트를 추가하면 그 컷에 연결돼요. 연결된 대사는 컷을 옮길 때 함께 움직여요.</p>
+</section>
+
+<section id="edit">
+<h2>4. 요소 편집하기</h2>
+<ul>
+<li><b>이동</b>: 캔버스에서 끌어서 옮겨요. 방향키로 1px, <kbd>Shift</kbd>+방향키로 10px씩 옮길 수 있어요.</li>
+<li><b>크기</b>: 선택한 요소의 오른쪽 아래 핸들을 끌어요.</li>
+<li><b>세부 설정</b>: 오른쪽 <b>디자인</b> 패널에서 글자, 색, 크기, 투명도 등을 바꿔요.</li>
+<li><b>레이어</b>: 오른쪽 아래 레이어 목록에서 순서를 바꾸거나(<b>앞으로</b> / <b>뒤로</b>) 복제·삭제해요.</li>
+</ul>
+</section>
+
+<section id="select">
+<h2>5. 여러 개 다루기</h2>
+<ul>
+<li><b>복수 선택</b>을 켜고 여러 요소를 누르거나, <b>전체 선택</b>으로 한 번에 골라요.</li>
+<li>고른 요소들은 <b>왼쪽 맞춤 · 위쪽 맞춤 · 가로 중심 · 세로 중심</b>으로 정렬할 수 있어요.</li>
+<li><b>그룹 만들기</b>로 묶으면 함께 움직여요. 묶음 안 하나만 고치려면 <b>그룹 안 개별 편집</b>을 쓰세요.</li>
+<li><b>스타일 복사</b> 후 다른 요소에서 <b>스타일 적용</b>을 누르면 색·글꼴 같은 모양을 그대로 옮겨요.</li>
+</ul>
+</section>
+
+<section id="comic">
+<h2>6. 웹툰 컷 정리</h2>
+<p><b>컷 사이 여백</b>을 정하고 <b>컷 자동 정렬</b>을 누르면 이미지 컷이 위에서부터 같은 간격으로 정리돼요. 컷에 연결한 대사도 함께 이동해요.</p>
+</section>
+
+<section id="font">
+<h2>7. 글꼴</h2>
+<p>텍스트나 말풍선을 선택하면 글꼴을 고를 수 있어요. 기본 고딕·명조와 내장 한글 글꼴이 있고, <b>＋ 내 글꼴 파일 추가</b>로 TTF, OTF, WOFF, WOFF2 파일을 넣을 수 있어요. 추가한 글꼴은 프로젝트 파일에 함께 저장돼요.</p>
+</section>
+
+<section id="thumb">
+<h2>8. 세로 썸네일</h2>
+<p><b>세로 썸네일 · 1080 × 1620</b>을 누르면 캔버스가 그 크기로 바뀌어요. <b>기존 디자인도 비율 유지해 맞추기</b>를 켜 두면 지금 배치한 요소도 비율에 맞게 줄이거나 늘려 줘요. 끄면 캔버스 크기만 바뀌어요.</p>
+</section>
+
+<section id="template">
+<h2>9. 내 템플릿</h2>
+<p>자주 쓰는 제목이나 장식 조합은 템플릿으로 저장해 두고 다시 꺼내 쓸 수 있어요.</p>
+<ul>
+<li>요소를 고른 뒤 <b>선택을 템플릿으로</b> → 이름을 적고 <b>현재 선택 저장</b>.</li>
+<li><b>내 템플릿</b>에서 저장한 템플릿을 캔버스에 넣거나, 파일로 백업해요.</li>
+<li>백업한 파일은 <b>템플릿 파일 가져오기</b>로 다른 브라우저에서도 불러올 수 있어요.</li>
+</ul>
+<p class="tip">템플릿은 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라지니 중요한 건 파일로 백업해 두세요.</p>
+</section>
+
+<section id="save">
+<h2>10. 저장과 내보내기</h2>
+<ul>
+<li><b>프로젝트 저장</b>: 이미지와 글꼴을 포함한 <code>.cutcard.json</code> 파일로 저장해요. 나중에 <b>열기</b>로 이어서 작업해요.</li>
+<li><b>자동 복구</b>: 작업 내용이 이 브라우저에 자동으로 저장돼요. 다시 열면 이전 작업을 복구할지 물어봐요.</li>
+<li><b>이미지 내보내기</b>: PNG(무손실) 또는 JPG(용량 절약)로 저장해요. 긴 웹툰은 <b>분할 높이</b>를 2,000~4,000px로 정하면 여러 장으로 나눠 저장돼요.</li>
+</ul>
+<p class="tip">이미지는 이 브라우저 안에서 처리돼요.</p>
+</section>
+
+<section id="keys">
+<h2>11. 단축키</h2>
+<table>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>실행 취소</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>다시 실행</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>프로젝트 저장</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>전체 선택</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>선택한 요소 복제</td></tr>
+<tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>선택한 요소 삭제</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>선택 해제</td></tr>
+<tr><td>방향키 / <kbd>Shift</kbd>+방향키</td><td>1px / 10px 이동</td></tr>
+</table>
+<p>Mac에서는 <kbd>Ctrl</kbd> 대신 <kbd>⌘</kbd>를 써요.</p>
+</section>
+</main>
+<footer>말풍선·썸네일 편집 · 툴먀</footer>
+</body>
+</html>
