@@ -1,6 +1,6 @@
 import {zip} from './core.mjs';
 import {safeName,uniqueName} from './names.mjs';
-import {canPickFolder,folderName,pickFolder,save} from './autosave.mjs';
+import {canPickFolder,folderName,forgetFolder,isMobile,pickFolder,save} from './autosave.mjs';
 const $=id=>document.getElementById(id);let items=[],busy=false,worker=null,cancelTask=null,generation=0,links=[];
 function release(){generation++;if(worker)worker.terminate();worker=null;if(cancelTask)cancelTask(Error('취소됨'));cancelTask=null;busy=false;for(let u of links)URL.revokeObjectURL(u);links=[];items=[];$('files').value='';$('basename').value='image';$('bulkformat').value='png';render();$('status').textContent='작업 메모리를 비웠어요. 다운로드한 파일과 복사한 클립보드 내용은 기기에 남습니다.';}
 function url(blob){let u=URL.createObjectURL(blob);links.push(u);return u;}
@@ -32,7 +32,7 @@ function render(){
   if(it.result){const a=node('a','download',it.result.format.toUpperCase()+' 저장');a.href=it.output;a.download=it.name;buttons.append(a);}row.append(buttons);
   if(it.result?.warnings?.length)row.append(node('p','scan-error',it.result.warnings.join(' ')));if(it.scan)row.append(panel(it.scan));if(it.scanError)row.append(node('p','scan-error',it.scanError));$('results').append(row);
  }
- $('run').disabled=busy||!items.some(i=>!i.result&&!i.invalid);$('scan').disabled=busy||!items.some(i=>!i.scan&&!i.scanError&&!i.invalid);$('zip').disabled=busy||!items.some(i=>i.result);$('clear').disabled=!items.length;$('files').disabled=busy;$('applyname').disabled=busy;$('basename').disabled=busy;$('bulkformat').disabled=busy;$('applyformat').disabled=busy||!items.length;$('autosave').disabled=busy;$('pickdir').disabled=busy||!canPickFolder();
+ $('run').disabled=busy||!items.some(i=>!i.result&&!i.invalid);$('scan').disabled=busy||!items.some(i=>!i.scan&&!i.scanError&&!i.invalid);$('zip').disabled=busy||!items.some(i=>i.result);$('clear').disabled=!items.length;$('files').disabled=busy;$('applyname').disabled=busy;$('basename').disabled=busy;$('bulkformat').disabled=busy;$('applyformat').disabled=busy||!items.length;$('autosave').disabled=busy;$('pickdir').disabled=busy||!canPickFolder();$('resetdir').disabled=busy;
 }
 function add(files){if(busy)return;for(let f of files){if(items.length>=100)break;let it={file:f,format:'png',quality:92,qualities:{webp:95,jpg:92},background:'#ffffff',name:outputName(f.name,items.map(x=>x.name),'png'),preview:url(f)};if(f.size>30*1024*1024){it.error='파일당 30 MB까지 지원합니다.';it.invalid=true;}items.push(it);}render();$('status').textContent=`${items.length}장 선택됨 (최대 100장) · 검사 또는 제거를 선택해 주세요.`;}
 $('files').onchange=e=>add(e.target.files);$('clear').onclick=release;window.addEventListener('pagehide',release);let drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add(e.dataTransfer.files);};
@@ -44,8 +44,14 @@ $('applyname').onclick=()=>{const base=safeName($('basename').value);$('basename
 
 $('applyformat').onclick=()=>{for(const it of items)changeFormat(it,$('bulkformat').value);render();$('status').textContent='전체 저장 형식을 적용했어요. 전체 변환을 눌러 결과를 만들어 주세요.';};
 
-function showFolder(){const el=$('savedir'),name=folderName();el.classList.toggle('set',!!name);el.textContent=name?'📁 '+name:canPickFolder()?'저장 폴더 미선택 · 브라우저 다운로드 사용':'브라우저 다운로드 (폴더 선택 미지원)';$('pickdir').textContent=name?'폴더 변경':'저장 폴더 선택';$('pickdir').disabled=busy||!canPickFolder();}
-async function choose(){try{const name=await pickFolder();showFolder();if(name)$('status').textContent=`저장 폴더를 '${name}'(으)로 정했어요.`;return name;}catch(e){showFolder();$('status').textContent=e.message;return null;}}
+function showFolder(){const el=$('savedir'),name=folderName();el.classList.toggle('set',!!name);el.textContent=name?'📁 '+name:canPickFolder()?'📥 기본 다운로드 폴더':'📥 기본 다운로드 폴더 (이 브라우저는 다른 폴더 선택 미지원)';$('pickdir').textContent=name?'폴더 변경':'다른 폴더 선택';$('resetdir').hidden=!name;$('resetdir').disabled=busy;$('pickdir').disabled=busy||!canPickFolder();}
+function hint(warn){$('folder-hint').classList.toggle('warn',warn);}
+async function choose(){let name=null,msg='';try{name=await pickFolder();}catch(e){msg=e.message+' ';}showFolder();hint(!name);
+ if(name)$('status').textContent=`저장 폴더를 '${name}'(으)로 정했어요.`;
+ else $('status').textContent=msg+'폴더가 선택되지 않았어요. 브라우저에서 폴더 선택을 제한하면 그 안에 새 폴더를 만들어 골라 주세요.'+(folderName()?` 지금은 '${folderName()}' 폴더에 저장돼요.`:' 지금은 브라우저 다운로드를 사용해요.');
+ return name;}
 $('pickdir').onclick=choose;
-$('autosave').onchange=async()=>{const box=$('autosave');if(box.checked&&canPickFolder()&&!folderName()){await choose();}$('status').textContent=box.checked?(folderName()?`자동 저장을 켰어요. 변환된 파일은 '${folderName()}' 폴더에 저장돼요.`:'자동 저장을 켰어요. 변환 후 브라우저에 파일 다운로드를 요청해요.'):'자동 저장을 껐어요.';};
+$('resetdir').onclick=()=>{forgetFolder();showFolder();hint(false);$('status').textContent='저장 위치를 기본 다운로드 폴더로 되돌렸어요.';};
+$('autosave').onchange=()=>{const box=$('autosave');$('status').textContent=box.checked?(folderName()?`자동 저장을 켰어요. 변환된 파일은 '${folderName()}' 폴더에 저장돼요.`:'자동 저장을 켰어요. 변환 후 브라우저에 파일 다운로드를 요청해요.'):'자동 저장을 껐어요.';};
 showFolder();
+$('mobile-tip').hidden=!(isMobile()&&canPickFolder());

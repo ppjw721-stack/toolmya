@@ -1,10 +1,12 @@
 // 변환 결과 자동 저장. 폴더 권한은 메모리에만 두고 저장하지 않는다.
 let dir=null;
+export const isMobile=()=>navigator.userAgentData?.mobile??/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 export const canPickFolder=()=>typeof window.showDirectoryPicker==='function';
 export const folderName=()=>dir?dir.name:null;
+export function forgetFolder(){dir=null;}
 export async function pickFolder(){
  if(!canPickFolder())throw Error('이 브라우저는 폴더 선택을 지원하지 않아요. 브라우저 다운로드를 사용할 수 있어요.');
- try{dir=await window.showDirectoryPicker({id:'nai-clean-save',mode:'readwrite',startIn:'downloads'});}
+ try{dir=await window.showDirectoryPicker({id:'nai-clean-save',mode:'readwrite',startIn:isMobile()?'pictures':'downloads'});}
  catch(e){if(e.name==='AbortError')return null;if(e.name==='SecurityError')throw Error('이 화면에서는 폴더 선택이 막혀 있어요. 도구를 새 탭에서 직접 열어 주세요.');throw Error('폴더를 열 수 없어요: '+e.message);}
  return dir.name;
 }
