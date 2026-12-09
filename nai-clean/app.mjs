@@ -1,6 +1,6 @@
 import {zip} from './core.mjs';
 import {safeName,uniqueName} from './names.mjs';
-import {canPickFolder,folderName,forgetFolder,isMobile,pickFolder,save} from './autosave.mjs';
+import {canPickFolder,folderName,forgetFolder,pickFolder,save} from './autosave.mjs';
 const $=id=>document.getElementById(id);let items=[],busy=false,worker=null,cancelTask=null,generation=0,links=[];
 function release(){generation++;if(worker)worker.terminate();worker=null;if(cancelTask)cancelTask(Error('취소됨'));cancelTask=null;busy=false;for(let u of links)URL.revokeObjectURL(u);links=[];items=[];$('files').value='';$('basename').value='image';$('bulkformat').value='png';render();$('status').textContent='작업 메모리를 비웠어요. 다운로드한 파일과 복사한 클립보드 내용은 기기에 남습니다.';}
 function url(blob){let u=URL.createObjectURL(blob);links.push(u);return u;}
@@ -54,4 +54,3 @@ $('pickdir').onclick=choose;
 $('resetdir').onclick=()=>{forgetFolder();showFolder();hint(false);$('status').textContent='저장 위치를 기본 다운로드 폴더로 되돌렸어요.';};
 $('autosave').onchange=()=>{const box=$('autosave');$('status').textContent=box.checked?(folderName()?`자동 저장을 켰어요. 변환된 파일은 '${folderName()}' 폴더에 저장돼요.`:'자동 저장을 켰어요. 변환 후 브라우저에 파일 다운로드를 요청해요.'):'자동 저장을 껐어요.';};
 showFolder();
-$('mobile-tip').hidden=!(isMobile()&&canPickFolder());

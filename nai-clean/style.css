@@ -33,4 +33,4 @@ button,.download{border-radius:999px;min-height:44px;font-size:14px}
 .naming p.folder-hint.warn{background:#FFF3E0;color:#8A4B00;font-weight:600}
 .savedir.set{border-style:solid;color:#2E3440}
 @media(max-width:600px){.savedir{border-radius:12px;font-size:14px}}
-#resetdir[hidden],#mobile-tip[hidden]{display:none}
+#resetdir[hidden]{display:none}
