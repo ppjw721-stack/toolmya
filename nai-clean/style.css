@@ -25,3 +25,9 @@ button,.download{border-radius:999px;min-height:44px;font-size:14px}
 .detail,.format-note,.file-naming,.naming p,.privacy p,.scan-help,#status,.notes p,details p,summary{font-size:13px}
 .notes article{background:#fff;border-radius:24px;padding:18px 20px}.notes h3{margin-top:0;font-size:17px}
 @media(max-width:600px){header{margin:10px 14px 0;border-radius:24px}.notes article{display:block}}
+
+.autosave .toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
+.autosave .toggle input{width:16px;height:16px;accent-color:#5B7FB0;margin:0}
+.savedir{flex:1;min-width:0;border:1px dashed #C9D6E6;border-radius:7px;padding:10px;background:white;color:#4B5361;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savedir.set{border-style:solid;color:#2E3440}
+@media(max-width:600px){.savedir{border-radius:12px;font-size:14px}}
