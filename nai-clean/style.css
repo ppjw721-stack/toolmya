@@ -28,9 +28,3 @@ button,.download{border-radius:999px;min-height:44px;font-size:14px}
 
 .autosave .toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
 .autosave .toggle input{width:16px;height:16px;accent-color:#5B7FB0;margin:0}
-.savedir{flex:1;min-width:0;border:1px dashed #C9D6E6;border-radius:7px;padding:10px;background:white;color:#4B5361;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.naming p.folder-hint{margin:10px 0 0;padding:8px 10px;border-radius:7px;background:white;color:#4B5361}
-.naming p.folder-hint.warn{background:#FFF3E0;color:#8A4B00;font-weight:600}
-.savedir.set{border-style:solid;color:#2E3440}
-@media(max-width:600px){.savedir{border-radius:12px;font-size:14px}}
-#resetdir[hidden]{display:none}
