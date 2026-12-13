@@ -6,7 +6,8 @@ const studioFonts = [
 ];
 const effectKinds = [
   ['sparkles','반짝임'], ['snow','눈발'], ['bokeh','빛망울'],
-  ['rays','집중선'], ['dots','망점'], ['vignette','비네트']
+  ['rays','집중선'], ['dots','망점'], ['vignette','비네트'],
+  ['grid','격자'], ['corners','모서리 꺾쇠']
 ];
 const loadedFaces = new Map();
 function ensureFace(family) {
@@ -33,13 +34,159 @@ function previewFont(element) {
   ensureFace(element.font).then(draw).catch(() => toast('글꼴을 불러오지 못했어요. 다시 선택해 주세요.'));
 }
 function drawGlyph(context, element, letter, x, y) {
+  if (element.letterEffect === 'drip' && letter.trim()) return drawMeltedGlyph(context, element, letter, x, y);
+  paintGlyph(context, element, letter, x, y, null);
+}
+function paintGlyph(context, element, letter, x, y, drips) {
   if (element.outline) {
     context.lineWidth = element.outline;
     context.strokeStyle = element.outlineColor || '#ffffff';
     context.lineJoin = 'round';
+    if (drips) context.stroke(drips);
     context.strokeText(letter, x, y);
   }
+  if (drips) {
+    // Melted part fades from the letter colour into the effect colour, like water.
+    const fade = context.createLinearGradient(0, y + element.size * .55, 0, y + element.size * 1.15 + (element.fxPower ?? 6) * 5);
+    fade.addColorStop(0, element.color);
+    fade.addColorStop(.35, element.fxColor || element.color);
+    fade.addColorStop(1, element.fxColor || element.color);
+    const ink = context.fillStyle;
+    context.fillStyle = fade;
+    context.fill(drips);
+    context.fillStyle = ink;
+  }
   context.fillText(letter, x, y);
+}
+// The whole glyph sags: it is drawn off-screen, wobbled sideways in rows, then each column is
+// stretched downward by a smooth, seeded amount. Results are cached per glyph and pixel scale.
+const meltedGlyphs = new Map();
+function drawMeltedGlyph(context, element, letter, x, y) {
+  const transform = context.getTransform();
+  const scale = Math.max(.05, Math.hypot(transform.a, transform.b));
+  const size = element.size, length = (element.fxPower ?? 6) * 5;
+  const pad = size * .35 + (element.outline || 0), sag = size * .2, dip = size * .07;
+  const key = [letter, element.font, element.bold, size, element.color, element.fxColor, element.outline, element.outlineColor,
+    length, Math.round(x / size * 8), Math.round(y / size * 8), scale.toFixed(3), document.fonts.check(context.font, letter)].join('|');
+  let melted = meltedGlyphs.get(key);
+  if (!melted) {
+    const advance = context.measureText(letter).width;
+    const width = Math.ceil((advance + pad * 2) * scale), height = Math.ceil((size * 1.4 + pad * 2 + length + sag + dip) * scale);
+    const source = document.createElement('canvas');
+    source.width = width; source.height = height;
+    const c = source.getContext('2d');
+    c.scale(scale, scale);
+    c.font = context.font; c.textBaseline = context.textBaseline; c.fillStyle = element.color;
+    const drips = dripPath(element, letter, pad, pad, x, y);
+    paintGlyph(c, element, letter, pad, pad, drips);
+    const random = randomSequence(meltSeed(letter, x, y, size) ^ 0x5bd1e995);
+    const waves = [0, 1, 2].map(i => [random() * 6.28, (1.2 + random() * 1.8) * (i + 1)]);
+    const ripples = [0, 1, 2].map(() => [random() * 6.28, 5 + random() * 6]);
+    const wobble = document.createElement('canvas');
+    wobble.width = width; wobble.height = height;
+    const w = wobble.getContext('2d'), band = 2, top = pad * scale, body = size * 1.1 * scale;
+    for (let row = 0; row < height; row += band) {
+      const t = Math.max(0, Math.min(1, (row - top) / body));
+      const dx = Math.sin(row / (size * scale) * 7 + waves[0][0]) * size * .045 * scale * t;
+      w.drawImage(source, 0, row, width, band, dx, row, width, band);
+    }
+    melted = document.createElement('canvas');
+    melted.width = width; melted.height = height;
+    const m = melted.getContext('2d'), stretchBase = height - (sag + dip) * scale;
+    for (let col = 0; col < width; col++) {
+      const u = col / (size * scale);
+      const noise = waves.reduce((sum, [phase, freq]) => sum + Math.sin(u * freq + phase), 0) / 3;
+      const drop = sag * scale * (.45 + .55 * noise);
+      // Top edges run down in uneven dips, like wet paint sliding off the strokes.
+      const ripple = Math.max(0, ripples.reduce((sum, [phase, freq]) => sum + Math.sin(u * freq + phase), 0) / 2);
+      const top = dip * scale * Math.min(1, ripple ** 1.6);
+      m.drawImage(wobble, col, 0, 1, stretchBase, col, top, 1, stretchBase + Math.max(0, drop));
+    }
+    melted.pad = pad; melted.scale = scale;
+    if (meltedGlyphs.size > 80) meltedGlyphs.clear();
+    meltedGlyphs.set(key, melted);
+  }
+  context.drawImage(melted, x - melted.pad, y - melted.pad, melted.width / melted.scale, melted.height / melted.scale);
+}
+function meltSeed(letter, x, y, size) {
+  let seed = Math.round(x / size * 8) * 73856093 ^ Math.round(y / size * 8) * 19349663;
+  for (const ch of letter) seed = Math.imul(seed ^ ch.codePointAt(0), 2654435761);
+  return seed;
+}
+// Melting letters: drips hang from the lowest ink of each glyph, fading into the effect colour.
+// Effect strength (fxPower) sets the drip length; shapes are seeded so they stay put between redraws.
+const dripMaskSize = 128, dripMasks = new Map();
+function dripMask(element, letter) {
+  const font = (element.bold ? 'bold ' : '') + dripMaskSize + 'px ' + element.font;
+  const key = font + '|' + letter + '|' + document.fonts.check(font, letter);
+  if (dripMasks.has(key)) return dripMasks.get(key);
+  const canvas = document.createElement('canvas');
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  c.font = font;
+  const width = Math.max(1, Math.ceil(c.measureText(letter).width + dripMaskSize * .2));
+  const height = Math.ceil(dripMaskSize * 1.6);
+  canvas.width = width; canvas.height = height;
+  c.font = font; c.textBaseline = 'top'; c.fillStyle = '#000';
+  c.fillText(letter, 0, 0);
+  const data = c.getImageData(0, 0, width, height).data;
+  const ink = (x, y) => data[(y * width + x) * 4 + 3] > 127;
+  const columns = [];
+  for (let x = 0; x < width; x++) {
+    let bottom = -1;
+    for (let y = height - 1; y >= 0; y--) if (ink(x, y)) { bottom = y; break; }
+    if (bottom < 0) continue;
+    let top = bottom; while (top > 0 && ink(x, top - 1)) top--;
+    let left = x, right = x;
+    while (left > 0 && ink(left - 1, bottom)) left--;
+    while (right < width - 1 && ink(right + 1, bottom)) right++;
+    columns.push({ x, bottom, thick: bottom - top + 1, span: right - left + 1, room: Math.min(x - left, right - x) + 1 });
+  }
+  const lowest = Math.max(-1, ...columns.map(col => col.bottom));
+  const mask = columns.filter(col => col.bottom >= lowest - dripMaskSize * .28 && col.thick >= 3)
+    .map(col => ({ x: col.x / dripMaskSize, y: (col.bottom + 1) / dripMaskSize, thick: col.thick / dripMaskSize, span: col.span / dripMaskSize, room: col.room / dripMaskSize }));
+  if (dripMasks.size > 400) dripMasks.clear();
+  dripMasks.set(key, mask);
+  return mask;
+}
+function dripPath(element, letter, x, y, seedX = x, seedY = y) {
+  const candidates = dripMask(element, letter);
+  const length = (element.fxPower ?? 6) * 5;
+  if (!candidates.length || length <= 0) return null;
+  const size = element.size;
+  const random = randomSequence(meltSeed(letter, seedX, seedY, size));
+  const count = 1 + (random() < .55 ? 1 : 0) + (random() < .2 ? 1 : 0);
+  const path = new Path2D(), used = [];
+  for (let tries = 0; used.length < count && tries < 12; tries++) {
+    const pick = candidates[Math.floor(random() * candidates.length)];
+    if (used.some(u => Math.abs(u - pick.x) < .2)) continue;
+    used.push(pick.x);
+    const cx = x + pick.x * size, base = y + pick.y * size;
+    const w = Math.max(1.2, Math.min(pick.span * .6, .06) * size * (.7 + random() * .4));
+    const lift = Math.min(w * .6, pick.thick * size * .8);
+    const top = base - lift, bulb = w * (.55 + random() * .2);
+    const end = base + length * (.25 + random() * .75) - bulb;
+    const neck = w * (.3 + random() * .1), spread = Math.min(w * (1.6 + random() * .8), Math.max(w * .6, pick.room * size * 1.1));
+    const sway = w * (.25 + random() * .45) * (random() < .5 ? -1 : 1), phase = random() * 6.28;
+    const left = [], right = [];
+    for (let i = 0, steps = 16; i <= steps; i++) {
+      const t = i / steps, yy = top + Math.max(0, end - top) * t;
+      const centre = cx + sway * Math.sin(t * 2.4 + phase) * t;
+      const half = neck * (1 + .22 * Math.sin(t * 9 + phase)) + (spread - neck) * Math.pow(1 - t, 3.2);
+      left.push([centre - half, yy]); right.push([centre + half, yy]);
+    }
+    const outline = [...left, ...right.reverse()];
+    path.moveTo(outline[0][0], outline[0][1]);
+    for (let i = 1; i < outline.length - 1; i++) {
+      const [px, py] = outline[i], [nx, ny] = outline[i + 1];
+      path.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+    }
+    path.lineTo(...outline[outline.length - 1]);
+    path.closePath();
+    const tipX = (left[left.length - 1][0] + outline[left.length][0]) / 2;
+    path.moveTo(tipX + bulb, end);
+    path.ellipse(tipX, end, bulb, bulb * 1.18, 0, 0, Math.PI * 2, true);
+  }
+  return path;
 }
 function setLetterEffect(context, element) {
   if (!['shadow','glow'].includes(element.letterEffect)) return;
@@ -77,6 +224,24 @@ function paintDecoration(context, element) {
     context.fillStyle = fade;
     context.fillRect(0, 0, 2, 2);
     context.restore();
+    return;
+  }
+  if (kind === 'grid') {
+    // Faint viewfinder grid that fades out toward the bottom of the box.
+    const step = 64 * size, fade = context.createLinearGradient(0, 0, 0, h);
+    fade.addColorStop(0, fill); fade.addColorStop(1, fill + '00');
+    context.fillStyle = fade;
+    for (let x = step / 4; x < w; x += step) context.fillRect(x, 0, 1, h);
+    for (let y = step / 4; y < h; y += step) context.fillRect(0, y, w, 1);
+    return;
+  }
+  if (kind === 'corners') {
+    // Camera viewfinder brackets on the four corners of the box.
+    const arm = Math.min(w, h) * .045 * size, line = Math.max(2, arm * .06);
+    for (const [x, y, sx, sy] of [[0, 0, 1, 1], [w, 0, -1, 1], [0, h, 1, -1], [w, h, -1, -1]]) {
+      context.fillRect(sx > 0 ? x : x - arm, sy > 0 ? y : y - line, arm, line);
+      context.fillRect(sx > 0 ? x : x - line, sy > 0 ? y : y - arm, line, arm);
+    }
     return;
   }
   if (kind === 'dots') {
@@ -162,4 +327,50 @@ function normalizeHex(raw) {
   const hex=raw.trim().replace(/^#/,'').toLowerCase();
   if (/^[a-f0-9]{3}$/.test(hex)) return '#'+[...hex].map(v=>v+v).join('');
   return /^[a-f0-9]{6}$/.test(hex) ? '#'+hex : null;
+}
+
+// Photo adjustments for image layers: brightness, contrast, saturation (100 = unchanged) and sharpen (0-100).
+// Applied once at the image's own resolution and cached, so redraws and exports reuse the result.
+const adjustedImages = new WeakMap();
+function adjustedImage(image, element) {
+  const brightness = (element.brightness ?? 100) / 100, contrast = (element.contrast ?? 100) / 100;
+  const saturation = (element.saturation ?? 100) / 100, sharpen = (element.sharpen ?? 0) / 100;
+  if (brightness === 1 && contrast === 1 && saturation === 1 && !sharpen) return image;
+  const key = [brightness, contrast, saturation, sharpen].join('|');
+  let byImage = adjustedImages.get(image);
+  if (!byImage) adjustedImages.set(image, byImage = new Map());
+  if (byImage.has(key)) return byImage.get(key);
+  const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const c = canvas.getContext('2d', { willReadFrequently: true });
+  c.drawImage(image, 0, 0, width, height);
+  const pixels = c.getImageData(0, 0, width, height), data = pixels.data;
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i] * brightness, g = data[i + 1] * brightness, b = data[i + 2] * brightness;
+    r = (r - 128) * contrast + 128; g = (g - 128) * contrast + 128; b = (b - 128) * contrast + 128;
+    const grey = .2126 * r + .7152 * g + .0722 * b;
+    data[i] = grey + (r - grey) * saturation;
+    data[i + 1] = grey + (g - grey) * saturation;
+    data[i + 2] = grey + (b - grey) * saturation;
+  }
+  if (sharpen) {
+    // Unsharp mask with a 3x3 blur: pixel + amount * (pixel - blurred).
+    const source = new Uint8ClampedArray(data), amount = sharpen * 2, row = width * 4;
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const i = y * row + x * 4;
+        for (let ch = 0; ch < 3; ch++) {
+          const j = i + ch;
+          const blur = (source[j - row - 4] + source[j - row] * 2 + source[j - row + 4] + source[j - 4] * 2 + source[j] * 4 +
+            source[j + 4] * 2 + source[j + row - 4] + source[j + row] * 2 + source[j + row + 4]) / 16;
+          data[j] = source[j] + (source[j] - blur) * amount;
+        }
+      }
+    }
+  }
+  c.putImageData(pixels, 0, 0);
+  if (byImage.size > 6) byImage.clear();
+  byImage.set(key, canvas);
+  return canvas;
 }
