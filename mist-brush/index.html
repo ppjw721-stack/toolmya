@@ -36,10 +36,12 @@ header .row{flex-wrap:nowrap}header .row>*{flex:none;white-space:nowrap}#file{di
 #exportBox p{margin:0 0 12px;font-size:14px;color:var(--muted)}
 #exportBox .row{justify-content:flex-end;margin-top:18px}
 #exportError{color:#a33543}
-</style><header><a class="brand" href="../" title="툴먀 홈으로"><svg class="bird" width="36" height="33" viewBox="0 0 100 90" aria-hidden="true"><path d="M70 52 L98 68 L94 75 L66 60Z" fill="#3B3A44"/><ellipse cx="46" cy="50" rx="36" ry="32" fill="#fff" stroke="#D5DCE6" stroke-width="2.5"/><path d="M54 48 Q72 44 76 60 Q66 73 52 68Z" fill="#DCC6C1"/><circle cx="35" cy="45" r="3.4" fill="#22252B"/><circle cx="51" cy="45" r="3.4" fill="#22252B"/><path d="M41 50 L45 50 L43 53Z" fill="#22252B"/><ellipse cx="28" cy="53" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="58" cy="53" rx="5" ry="3" fill="#F6C3CE"/></svg><span>흐림 브러시<small>툴먀</small></span></a><div class="row"><button id="open">이미지 열기</button><button id="save" class="primary" disabled>PNG 저장 ↓</button></div></header><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div class="layout"><aside><div class="section"><div class="eyebrow">브러시</div><div class="row"><button id="paint" class="active">브러시</button><button id="erase">지우개</button></div><div class="label">색상</div><div class="row"><button id="white" class="active"><i class="sw w"></i>흰색</button><button id="black"><i class="sw k"></i>검은색</button></div><label class="label" for="size">크기 <span id="sizeVal">120 px</span></label><input id="size" type="range" min="4" max="600" value="120"><label class="label" for="flow">농도 <span id="flowVal">35%</span></label><input id="flow" type="range" min="1" max="100" value="35"><label class="label" for="soft">가장자리 부드러움 <span id="softVal">80%</span></label><input id="soft" type="range" min="0" max="100" value="80"><select id="mode" aria-label="브러시 방식"><option value="mist">안개 브러시 · 겹칠수록 진하게</option><option value="cover">완전 가림 · 중심부 불투명</option></select></div><div class="section"><div class="eyebrow">빠른 안내</div><p>이미지를 열고 원하는 곳을 드래그하세요. 안개 브러시는 같은 곳을 여러 번 칠할수록 진해집니다.</p><p>완전히 가리려면 <b>완전 가림</b>을 선택하세요. 가장자리는 부드럽게 유지됩니다.</p><p>확대 후 위치를 옮길 때는 상단의 <b>이동</b>을 선택하세요. 지우개는 칠한 부분만 지웁니다.</p></div><div class="section"><div class="eyebrow">기기 안에서 처리</div><p>이미지는 기기 안에서만 처리됩니다.<br>원본 픽셀 크기의 PNG로 저장합니다.<br>새로고침하면 편집 내용은 사라집니다.</p><button id="reset" disabled>칠한 부분 모두 지우기</button></div></aside><main class="workspace"><div class="toolbar"><button id="undo" disabled>↶ 취소</button><button id="redo" disabled>↷ 다시</button><span style="flex:1"></span><button id="pan">✥ 이동</button><button id="out" aria-label="축소">−</button><span id="zoom">100%</span><button id="in" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div><div class="stage" id="stage"><canvas id="canvas" hidden></canvas><div class="empty" id="empty"><svg width="150" height="130" viewBox="0 0 120 104" aria-hidden="true"><path d="M78 60 L110 80 L105 87 L73 68Z" fill="#3B3A44"/><ellipse cx="54" cy="62" rx="38" ry="34" fill="#fff"/><path d="M62 60 Q80 55 84 70 Q74 84 60 78Z" fill="#DCC6C1"/><path d="M38 56 q4 -5 8 0 M55 56 q4 -5 8 0" stroke="#22252B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 61 L53 61 L50.5 64Z" fill="#22252B"/><ellipse cx="35" cy="65" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="67" cy="65" rx="5" ry="3" fill="#F6C3CE"/><g transform="rotate(-35 22 40)"><rect x="19" y="20" width="6" height="40" rx="3" fill="#B08D74"/><path d="M16 20 Q22 4 28 20Z" fill="#fff" stroke="#B7A8D6" stroke-width="2"/></g><circle cx="12" cy="22" r="9" fill="#fff"/><circle cx="24" cy="14" r="6" fill="#fff"/></svg><h2>부드럽게 덧칠하는 작업실</h2><p>PNG · JPG · WebP 이미지를 끌어 놓거나<br>이미지 열기를 눌러 시작하세요.</p><button id="start" class="primary">이미지 선택 ＋</button><button id="demo" style="margin-top:12px">샘플로 연습하기</button></div><div id="cursor"></div></div><footer><span id="info">이미지를 기다리는 중</span><span id="status" role="status">기기 내 처리</span></footer></main></div><dialog id="exportBox" aria-labelledby="exportTitle"><form id="exportForm">
-<h2 id="exportTitle">PNG 저장</h2>
+</style><header><a class="brand" href="../" title="툴먀 홈으로"><svg class="bird" width="36" height="33" viewBox="0 0 100 90" aria-hidden="true"><path d="M70 52 L98 68 L94 75 L66 60Z" fill="#3B3A44"/><ellipse cx="46" cy="50" rx="36" ry="32" fill="#fff" stroke="#D5DCE6" stroke-width="2.5"/><path d="M54 48 Q72 44 76 60 Q66 73 52 68Z" fill="#DCC6C1"/><circle cx="35" cy="45" r="3.4" fill="#22252B"/><circle cx="51" cy="45" r="3.4" fill="#22252B"/><path d="M41 50 L45 50 L43 53Z" fill="#22252B"/><ellipse cx="28" cy="53" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="58" cy="53" rx="5" ry="3" fill="#F6C3CE"/></svg><span>흐림 브러시<small>툴먀</small></span></a><div class="row"><button id="open">이미지 열기</button><button id="save" class="primary" disabled>저장 ↓</button></div></header><input id="file" type="file" accept="image/png,image/jpeg,image/webp"><div class="layout"><aside><div class="section"><div class="eyebrow">브러시</div><div class="row"><button id="paint" class="active">브러시</button><button id="erase">지우개</button></div><div class="label">색상</div><div class="row"><button id="white" class="active"><i class="sw w"></i>흰색</button><button id="black"><i class="sw k"></i>검은색</button></div><label class="label" for="size">크기 <span id="sizeVal">120 px</span></label><input id="size" type="range" min="4" max="600" value="120"><label class="label" for="flow">농도 <span id="flowVal">35%</span></label><input id="flow" type="range" min="1" max="100" value="35"><label class="label" for="soft">가장자리 부드러움 <span id="softVal">80%</span></label><input id="soft" type="range" min="0" max="100" value="80"><select id="mode" aria-label="브러시 방식"><option value="mist">안개 브러시 · 겹칠수록 진하게</option><option value="cover">완전 가림 · 중심부 불투명</option></select></div><div class="section"><div class="eyebrow">빠른 안내</div><p>이미지를 열고 원하는 곳을 드래그하세요. 안개 브러시는 같은 곳을 여러 번 칠할수록 진해집니다.</p><p>완전히 가리려면 <b>완전 가림</b>을 선택하세요. 가장자리는 부드럽게 유지됩니다.</p><p>확대 후 위치를 옮길 때는 상단의 <b>이동</b>을 선택하세요. 지우개는 칠한 부분만 지웁니다.</p></div><div class="section"><div class="eyebrow">기기 안에서 처리</div><p>이미지는 기기 안에서만 처리됩니다.<br>원본 크기로 PNG 또는 WebP(품질 95)를 저장합니다.<br>새로고침하면 편집 내용은 사라집니다.</p><button id="reset" disabled>칠한 부분 모두 지우기</button></div></aside><main class="workspace"><div class="toolbar"><button id="undo" disabled>↶ 취소</button><button id="redo" disabled>↷ 다시</button><span style="flex:1"></span><button id="pan">✥ 이동</button><button id="out" aria-label="축소">−</button><span id="zoom">100%</span><button id="in" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div><div class="stage" id="stage"><canvas id="canvas" hidden></canvas><div class="empty" id="empty"><svg width="150" height="130" viewBox="0 0 120 104" aria-hidden="true"><path d="M78 60 L110 80 L105 87 L73 68Z" fill="#3B3A44"/><ellipse cx="54" cy="62" rx="38" ry="34" fill="#fff"/><path d="M62 60 Q80 55 84 70 Q74 84 60 78Z" fill="#DCC6C1"/><path d="M38 56 q4 -5 8 0 M55 56 q4 -5 8 0" stroke="#22252B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 61 L53 61 L50.5 64Z" fill="#22252B"/><ellipse cx="35" cy="65" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="67" cy="65" rx="5" ry="3" fill="#F6C3CE"/><g transform="rotate(-35 22 40)"><rect x="19" y="20" width="6" height="40" rx="3" fill="#B08D74"/><path d="M16 20 Q22 4 28 20Z" fill="#fff" stroke="#B7A8D6" stroke-width="2"/></g><circle cx="12" cy="22" r="9" fill="#fff"/><circle cx="24" cy="14" r="6" fill="#fff"/></svg><h2>부드럽게 덧칠하는 작업실</h2><p>PNG · JPG · WebP 이미지를 끌어 놓거나<br>이미지 열기를 눌러 시작하세요.</p><button id="start" class="primary">이미지 선택 ＋</button><button id="demo" style="margin-top:12px">샘플로 연습하기</button></div><div id="cursor"></div></div><footer><span id="info">이미지를 기다리는 중</span><span id="status" role="status">기기 내 처리</span></footer></main></div><dialog id="exportBox" aria-labelledby="exportTitle"><form id="exportForm">
+<h2 id="exportTitle">이미지 저장</h2>
+<label for="exportFormat">저장 형식</label>
+<select id="exportFormat" style="margin:6px 0 14px"><option value="png">PNG · 무손실</option><option value="webp">WebP · 품질 95</option></select>
 <label for="exportName">파일 이름</label>
-<div class="saveName"><input id="exportName" autocomplete="off" maxlength="80" placeholder="image" autofocus><span>.png</span></div>
+<div class="saveName"><input id="exportName" autocomplete="off" maxlength="80" placeholder="image" autofocus><span id="suffix">.png</span></div>
 <label class="cleanOption"><input type="checkbox" id="stripMeta" aria-describedby="metaHint">메타데이터 제거</label>
 <p id="metaHint" aria-live="polite"></p>
 <div id="exportError" role="alert"></div>
@@ -53,10 +55,10 @@ $('stage').onpointerdown=e=>{if(!img||e.button>0)return;$('stage').setPointerCap
 function setTool(t){tool=t;pan=false;$('pan').classList.remove('active');$('paint').classList.toggle('active',t==='paint');$('erase').classList.toggle('active',t==='erase')}$('paint').onclick=()=>setTool('paint');$('erase').onclick=()=>setTool('erase');$('pan').onclick=()=>{pan=!pan;$('pan').classList.toggle('active',pan);$('cursor').style.display='none'};for(let k of ['white','black'])$(k).onclick=()=>{color=k==='white'?'255,255,255':'0,0,0';$('white').classList.toggle('active',k==='white');$('black').classList.toggle('active',k==='black');setTool('paint')};for(let k of ['size','flow','soft'])$(k).oninput=()=>$(k+'Val').textContent=$(k).value+(k==='size'?' px':'%');$('undo').onclick=()=>{if(strokes.length){redo.push(strokes.pop());replay()}};$('redo').onclick=()=>{if(redo.length){strokes.push(redo.pop());replay()}};$('reset').onclick=()=>{if(confirm('칠한 부분을 모두 지울까요?')){strokes=[];redo=[];replay()}};$('fit').onclick=fit;$('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(.8);
 async function openFile(file){if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){status('PNG · JPG · WebP 파일을 선택해 주세요.');return}if(strokes.length&&!confirm('현재 편집을 닫고 새 이미지를 열까요?'))return;let url=URL.createObjectURL(file),next=new Image();try{await new Promise((res,rej)=>{next.onload=res;next.onerror=rej;next.src=url});if(next.naturalWidth*next.naturalHeight>40000000)throw Error('이미지가 너무 큽니다. 4천만 픽셀 이하로 줄여 주세요.');img=next;filename='image';c.width=layer.width=next.naturalWidth;c.height=layer.height=next.naturalHeight;strokes=[];redo=[];c.hidden=false;$('empty').style.display='none';$('info').textContent=`${c.width} × ${c.height} px · ${file.name}`;replay();fit();status('편집 준비 완료')}catch(err){status(err.message||'이미지를 열 수 없습니다. 다른 파일로 시도해 주세요.')}finally{URL.revokeObjectURL(url);$('file').value=''}}$('demo').onclick=()=>{let sample=document.createElement('canvas');sample.width=1000;sample.height=700;let sc=sample.getContext('2d');sc.fillStyle='#b9c9bb';sc.fillRect(0,0,1000,700);sc.fillStyle='#657f71';sc.beginPath();sc.arc(500,300,180,0,Math.PI*2);sc.fill();sc.fillStyle='#f3ede1';sc.font='bold 58px sans-serif';sc.textAlign='center';sc.fillText('MIST BRUSH',500,325);sc.font='24px sans-serif';sc.fillStyle='#33483d';sc.fillText('Paint here · Try white and black',500,570);sample.toBlob(b=>openFile(new File([b],'practice.png',{type:'image/png'})))};$('file').onchange=e=>openFile(e.target.files[0]);for(let k of ['open','start'])$(k).onclick=()=>$('file').click();$('stage').ondragover=e=>e.preventDefault();$('stage').ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0])};
 const box=$('exportBox'), nameInput=$('exportName');
-function pngName(value){
+function exportNameFor(value,format){
   const base=value.replace(/[<>:"/\\|?*\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,'_')
     .trim().replace(/[ .]+$/,'').replace(/(?:\.(?:png|jpe?g|webp))+$/i,'').replace(/[ .]+$/,'');
-  return (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base)?'_':'')+(base||'image')+'.png';
+  return (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base)?'_':'')+(base||'image')+'.'+format;
 }
 // Keep only the canvas PNG's image chunks. Skip text, profiles, EXIF and trailing bytes.
 async function imageOnly(blob){
@@ -74,7 +76,38 @@ async function imageOnly(blob){
   }
   throw Error('PNG');
 }
-async function cleanPng(source){
+// Keep static WebP image and alpha chunks and clear optional metadata flags.
+async function webpOnly(blob){
+  const header=new DataView(await blob.slice(0,12).arrayBuffer());
+  if(header.getUint32(0)!==0x52494646||header.getUint32(8)!==0x57454250)throw Error('WebP');
+  const parts=[header.buffer];
+  let length=12,pixels=false;
+  for(let pos=12;pos+8<=blob.size;){
+    const head=new DataView(await blob.slice(pos,pos+8).arrayBuffer());
+    const type=head.getUint32(0),size=head.getUint32(4,true),end=pos+8+size+(size&1);
+    if(end>blob.size)throw Error('WebP');
+    if(type===0x56503858){
+      const extended=new Uint8Array(await blob.slice(pos,end).arrayBuffer());
+      extended[8]&=0x10;
+      parts.push(extended);length+=end-pos;
+    }else if([0x414c5048,0x56503820,0x5650384c].includes(type)){
+      if(type!==0x414c5048)pixels=true;
+      parts.push(blob.slice(pos,end));length+=end-pos;
+    }
+    pos=end;
+  }
+  if(!pixels)throw Error('WebP');
+  header.setUint32(4,length-8,true);
+  return new Blob(parts,{type:'image/webp'});
+}
+async function encodeImage(canvas,format){
+  const mime='image/'+format;
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,format==='webp' ? 0.95 : undefined));
+  if(!blob)throw Error('encode');
+  if(blob.type!==mime)throw Error('unsupported');
+  return blob;
+}
+async function cleanImage(source,format){
   const out=document.createElement('canvas');
   out.width=source.width;out.height=source.height;
   try{
@@ -89,19 +122,21 @@ async function cleanPng(source){
       }
       dest.putImageData(band,0,y);
     }
-    const png=await new Promise(resolve=>out.toBlob(resolve,'image/png'));
-    if(!png)throw Error('PNG');
-    return await imageOnly(png);
+    const blob=await encodeImage(out,format);
+    return format==='webp'?webpOnly(blob):imageOnly(blob);
   }finally{out.width=out.height=1}
 }
-const stripMeta=$('stripMeta');
+const stripMeta=$('stripMeta'), formatInput=$('exportFormat');
 function updateSaveMode(){
+  const label=formatInput.value==='webp'?'WebP':'PNG';
+  $('suffix').textContent='.'+formatInput.value;
   $('metaHint').textContent=stripMeta.checked
     ?'EXIF, 프롬프트와 NovelAI 숨김 정보를 제거해요. 파일 이름은 따로 확인해 주세요.'
-    :'일반 PNG로 저장해요. EXIF와 프롬프트는 사라질 수 있고, 픽셀에 숨긴 정보는 남을 수 있어요.';
-  $('confirmExport').textContent=stripMeta.checked?'제거하고 저장':'PNG 저장';
+    :'EXIF와 프롬프트는 사라질 수 있고, 픽셀에 숨긴 정보는 남을 수 있어요.';
+  $('confirmExport').textContent=stripMeta.checked?'제거하고 저장':label+' 저장';
 }
 stripMeta.onchange=updateSaveMode;
+formatInput.onchange=()=>{$('exportError').textContent='';updateSaveMode()};
 $('save').onclick=()=>{
   stripMeta.checked=false;updateSaveMode();
   finish();if(!img)return;
@@ -114,21 +149,21 @@ $('exportForm').onsubmit=async e=>{
   e.preventDefault();
   const confirm=$('confirmExport');
   if(confirm.disabled||!img)return;
-  const name=pngName(nameInput.value),clean=stripMeta.checked;
-  confirm.disabled=$('cancelExport').disabled=stripMeta.disabled=nameInput.disabled=true;
+  const format=formatInput.value,name=exportNameFor(nameInput.value,format),clean=stripMeta.checked;
+  const label=format==='webp'?'WebP':'PNG';
+  confirm.disabled=$('cancelExport').disabled=formatInput.disabled=stripMeta.disabled=nameInput.disabled=true;
   confirm.textContent='저장 준비 중…';$('exportError').textContent='';
   try{
-    const blob=clean?await cleanPng(c):await new Promise(resolve=>c.toBlob(resolve,'image/png'));
-    if(!blob)throw Error('PNG');
+    const blob=clean?await cleanImage(c,format):await encodeImage(c,format);
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');
     link.href=url;link.download=name;
     setTimeout(()=>URL.revokeObjectURL(url),30000);
-    link.click();filename=name.slice(0,-4);box.close();status(clean?'메타데이터 제거 완료 · PNG 저장 요청':'PNG 저장 요청 완료');
-  }catch{
-    $('exportError').textContent='저장하지 못했어요. 이미지 크기를 줄여 다시 시도해 주세요.';
+    link.click();filename=name.slice(0,-format.length-1);box.close();status((clean?'메타데이터 제거 완료 · ':'')+label+' 저장 요청 완료');
+  }catch(error){
+    $('exportError').textContent=error.message==='unsupported'?'이 브라우저에서는 WebP 저장을 지원하지 않아요. PNG를 선택해 주세요.':'저장하지 못했어요. 이미지 크기를 줄여 다시 시도해 주세요.';
   }finally{
-    confirm.disabled=$('cancelExport').disabled=stripMeta.disabled=nameInput.disabled=false;
+    confirm.disabled=$('cancelExport').disabled=formatInput.disabled=stripMeta.disabled=nameInput.disabled=false;
     updateSaveMode();
   }
 };
