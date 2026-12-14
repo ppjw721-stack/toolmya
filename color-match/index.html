@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>일괄 색감 맞추기 · 툴먀</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap"><a href="../" class="brand" title="툴먀 홈으로"><svg class="bird" width="44" height="40" viewBox="0 0 100 90" aria-hidden="true"><path d="M70 52 L98 68 L94 75 L66 60Z" fill="#3B3A44"/><ellipse cx="46" cy="50" rx="36" ry="32" fill="#fff" stroke="#D5DCE6" stroke-width="2.5"/><path d="M54 48 Q72 44 76 60 Q66 73 52 68Z" fill="#DCC6C1"/><circle cx="35" cy="45" r="3.4" fill="#22252B"/><circle cx="51" cy="45" r="3.4" fill="#22252B"/><path d="M41 50 L45 50 L43 53Z" fill="#22252B"/><ellipse cx="28" cy="53" rx="5" ry="3" fill="#F6C3CE"/><ellipse cx="58" cy="53" rx="5" ry="3" fill="#F6C3CE"/></svg> 툴먀</a>
+<span class="privacy"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v3"/></svg>기기 안에서만 처리</span></div></header>
+<main class="wrap">
+<h1>일괄 색감 맞추기</h1><p>여러 장의 밝기와 색감을 한 번에 맞추고, 사진마다 조금씩 다듬어 보세요.</p>
+<section id="drop">
+<div class="prints" aria-hidden="true"></div>
+<div class="prompt"><strong>이미지를 여기에 끌어 놓으세요</strong><p>PNG · JPG · WebP &nbsp; / &nbsp; 여러 장 선택 가능</p></div>
+<button class="primary" id="add">＋ 이미지 선택</button>
+<input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple hidden>
+</section>
+<div class="toolbar"><h2>사진 <span id="count">0</span></h2>
+<div class="modes"><button id="avg" aria-pressed="true">전체 평균</button><button id="ref" aria-pressed="false">기준 이미지</button></div>
+<button id="clear" disabled>전체 삭제</button></div>
+<div id="target"></div>
+<div id="empty"><div class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<h3>색감을 비교할 사진을 추가해 주세요</h3><p>사진이 없어도 샘플 3장으로 먼저 비교할 수 있어요.</p>
+<button id="demo">샘플로 체험하기 →</button></div>
+<div id="grid"></div>
+</main>
+<footer><div class="wrap">
+<div class="opts"><label><input id="sat" type="checkbox" checked>채도</label><label><input id="light" type="checkbox" checked>밝기</label><label><input id="tone" type="checkbox" checked>색온도·색조</label></div>
+<label class="strength">강도<input type="range" id="mix" min="0" max="100" value="70"><output id="power">70%</output></label>
+<button class="primary" id="zip" disabled>↓ 전체 ZIP 저장</button></div>
+</footer>
+<div id="status" role="status" hidden></div>
+<dialog id="viewer"><div class="title"><h3 id="largeName"></h3><button id="close">닫기 ✕</button></div><div class="pair"></div></dialog>
+<template id="card"><article>
+<div class="title"><h3></h3><button class="remove" aria-label="사진 삭제">✕</button></div>
+<button class="pair" aria-label="원본과 보정본 크게 비교"></button>
+<div class="stats"></div>
+<details><summary>개별 미세조정</summary><div class="sliders"></div><button class="reset">조정 초기화</button></details>
+<div class="actions"><button class="choose">기준 지정</button><button class="download">↓ PNG 저장</button></div>
+</article></template>
+<script type="module" src="app.mjs"></script></body></html>

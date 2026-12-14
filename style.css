@@ -106,3 +106,5 @@ kbd{display:none}
 .about{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.match-art{background:var(--sky)}
